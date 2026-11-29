@@ -1,0 +1,348 @@
+---
+import { getCollection } from 'astro:content';
+import Base from '../layouts/Base.astro';
+import StatusPill from '../components/StatusPill.astro';
+import ProjectCard from '../components/ProjectCard.astro';
+import WeekCalendar from '../components/WeekCalendar.astro';
+import ContactForm from '../components/ContactForm.astro';
+import { experience, site, skills } from '../data/site';
+import { url } from '../lib/url';
+
+const projects = (await getCollection('projects', (p) => p.data.featured)).sort((a, b) => a.data.order - b.data.order);
+const posts = (await getCollection('blog', (p) => !p.data.draft))
+  .sort((a, b) => b.data.date.valueOf() - a.data.date.valueOf())
+  .slice(0, 3);
+const fmt = (d: Date) => d.toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' });
+---
+
+<Base>
+  <section class="hero container">
+    <div class="hero-inner">
+      <StatusPill />
+      <h1><span class="name">{site.name}</span> {site.headline}</h1>
+      <p class="lead">{site.intro}</p>
+      <div class="cta">
+        <a class="btn btn-primary" href="#work">View work</a>
+        <a class="btn" href={url('/calendar/')}>See my week</a>
+      </div>
+    </div>
+  </section>
+
+  <section id="work" class="section container">
+    <div class="section-head">
+      <h2><span class="num">01</span>Selected work</h2>
+      <a class="link-mono" href={url('/projects/')}>all projects →</a>
+    </div>
+    <div class="cards">
+      {projects.map((p) => <ProjectCard project={p} />)}
+    </div>
+  </section>
+
+  <section id="about" class="section container about">
+    <div class="section-head">
+      <h2><span class="num">02</span>About</h2>
+    </div>
+    <div class="about-grid">
+      <div class="bio reveal">
+        {site.bio.map((p) => <p>{p}</p>)}
+      </div>
+      <dl class="facts reveal">
+        <div><dt class="mono">role</dt><dd>{site.role}</dd></div>
+        <div><dt class="mono">at</dt><dd>{site.company}</dd></div>
+        <div><dt class="mono">from</dt><dd>Greece</dd></div>
+        <div><dt class="mono">based in</dt><dd>Amsterdam, since 2023</dd></div>
+        <div>
+          <dt class="mono">into</dt>
+          <dd class="chips">{site.interests.map((i) => <span class="chip">{i}</span>)}</dd>
+        </div>
+      </dl>
+    </div>
+  </section>
+
+  <section id="calendar" class="section container">
+    <div class="section-head">
+      <div>
+        <h2><span class="num">03</span>What I'm working on</h2>
+        <p>My week at a glance. Day job in the day, side projects after hours.</p>
+      </div>
+      <a class="link-mono" href={url('/calendar/')}>full calendar →</a>
+    </div>
+    <div class="reveal"><WeekCalendar /></div>
+  </section>
+
+  <section id="experience" class="section container">
+    <div class="xp-grid">
+      <div>
+        <div class="section-head"><h2><span class="num">04</span>Experience</h2></div>
+        <ol class="timeline reveal">
+          {
+            experience.map((x) => (
+              <li class:list={{ current: x.current }}>
+                <span class="mono when">{x.period}</span>
+                <span class="what">
+                  {x.role} · {x.org}
+                </span>
+                <span class="muted">{x.text}</span>
+              </li>
+            ))
+          }
+        </ol>
+      </div>
+      <div>
+        <div class="section-head"><h2 class="sub">Skills &amp; tools</h2></div>
+        <div class="skills reveal">
+          {
+            skills.map((g) => (
+              <div>
+                <h3 class="mono">{g.group}</h3>
+                <div class="chips">
+                  {g.items.map((s) => (
+                    <span class="chip">{s}</span>
+                  ))}
+                </div>
+              </div>
+            ))
+          }
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="writing" class="section container">
+    <div class="section-head">
+      <h2><span class="num">05</span>Writing</h2>
+      <a class="link-mono" href={url('/blog/')}>all posts →</a>
+    </div>
+    <ul class="posts reveal">
+      {
+        posts.map((p) => (
+          <li>
+            <a href={url(`/blog/${p.id}/`)}>
+              <span class="t">{p.data.title}</span>
+              <span class="mono d">{fmt(p.data.date)}</span>
+            </a>
+          </li>
+        ))
+      }
+    </ul>
+  </section>
+
+  <section id="contact" class="section container contact">
+    <div class="reveal">
+      <h2 class="big">Let's build<br />something.</h2>
+      <p class="muted">
+        Questions, collaborations, or just to say hi.<br />
+        <a class="mono" href={`mailto:${site.email}`}>{site.email}</a>
+      </p>
+      <p class="socials mono">
+        {site.socials.map((s) => <a href={s.href} rel="me noopener" target="_blank">{s.label} ↗</a>)}
+      </p>
+    </div>
+    <div class="reveal"><ContactForm /></div>
+  </section>
+</Base>
+
+<style>
+  .hero {
+    padding-top: clamp(64px, 14vw, 140px);
+    padding-bottom: clamp(48px, 10vw, 96px);
+    position: relative;
+  }
+  .hero::before {
+    content: '';
+    position: absolute;
+    inset: 0 0 0 auto;
+    width: min(520px, 60%);
+    background-image: radial-gradient(#1a2028 1px, transparent 1px);
+    background-size: 18px 18px;
+    mask-image: radial-gradient(circle at 70% 40%, #000 0%, transparent 70%);
+    pointer-events: none;
+  }
+  .hero-inner {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    gap: 28px;
+  }
+  h1 {
+    margin: 0;
+    font-size: clamp(40px, 7.4vw, 80px);
+    line-height: 1.02;
+    letter-spacing: -0.035em;
+    font-weight: 600;
+    max-width: 940px;
+    text-wrap: balance;
+  }
+  h1 .name {
+    color: var(--accent);
+  }
+  .lead {
+    margin: 0;
+    font-size: clamp(17px, 2vw, 20px);
+    line-height: 1.6;
+    color: var(--muted);
+    max-width: 620px;
+  }
+  .cta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+  }
+  @media (max-width: 480px) {
+    .cta .btn {
+      flex: 1;
+    }
+  }
+
+  .cards {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr));
+    gap: 20px;
+  }
+
+  .about-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 360px), 1fr));
+    gap: 48px;
+  }
+  .bio p {
+    margin: 0 0 1em;
+    font-size: 18px;
+    line-height: 1.7;
+    color: #cdd2d9;
+  }
+  .facts {
+    margin: 0;
+    border-top: 1px solid var(--line);
+  }
+  .facts > div {
+    display: grid;
+    grid-template-columns: 96px 1fr;
+    gap: 16px;
+    padding: 14px 0;
+    border-bottom: 1px solid var(--line);
+  }
+  .facts dt {
+    font-size: 12px;
+    color: var(--faint);
+    padding-top: 4px;
+  }
+  .facts dd {
+    margin: 0;
+  }
+  .chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+
+  .xp-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 380px), 1fr));
+    gap: 48px;
+  }
+  .sub {
+    color: var(--muted);
+    font-size: 22px !important;
+    padding-top: 12px;
+  }
+  .timeline {
+    list-style: none;
+    margin: 0;
+    padding: 0 0 0 24px;
+    border-left: 1px solid var(--line-2);
+    display: flex;
+    flex-direction: column;
+    gap: 28px;
+  }
+  .timeline li {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+  .timeline li::before {
+    content: '';
+    position: absolute;
+    left: -29px;
+    top: 6px;
+    width: 9px;
+    height: 9px;
+    border-radius: 50%;
+    background: var(--bg);
+    border: 1px solid var(--line-2);
+  }
+  .timeline li.current::before {
+    background: var(--accent);
+    border-color: var(--accent);
+  }
+  .when {
+    font-size: 12px;
+    color: var(--accent);
+  }
+  .what {
+    font-size: 19px;
+    font-weight: 600;
+  }
+  .timeline .muted {
+    font-size: 15px;
+  }
+  .skills {
+    display: flex;
+    flex-direction: column;
+    gap: 22px;
+  }
+  .skills h3 {
+    margin: 0 0 10px;
+    font-size: 12px;
+    font-weight: 400;
+    color: var(--faint);
+  }
+
+  .posts {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+  .posts a {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    flex-wrap: wrap;
+    gap: 6px 16px;
+    padding: 20px 0;
+    border-bottom: 1px solid var(--line);
+  }
+  .posts .t {
+    font-size: 20px;
+  }
+  .posts .d {
+    font-size: 13px;
+    color: var(--faint);
+  }
+
+  .contact {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 340px), 1fr));
+    gap: 48px;
+    padding-bottom: clamp(64px, 10vw, 112px);
+  }
+  .big {
+    margin: 0 0 16px;
+    font-size: clamp(40px, 6vw, 56px);
+    font-weight: 600;
+    letter-spacing: -0.03em;
+    line-height: 1.02;
+  }
+  .contact .muted {
+    line-height: 1.7;
+  }
+  .contact .muted a {
+    color: var(--accent);
+  }
+  .socials {
+    display: flex;
+    gap: 18px;
+    font-size: 14px;
+  }
+</style>

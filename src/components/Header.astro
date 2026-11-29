@@ -1,0 +1,131 @@
+---
+import { site } from '../data/site';
+import { url } from '../lib/url';
+
+const links = [
+  { label: 'Work', href: url('/projects/') },
+  { label: 'About', href: url('/#about') },
+  { label: 'Calendar', href: url('/calendar/') },
+  { label: 'Writing', href: url('/blog/') },
+  { label: 'Contact', href: url('/#contact') },
+];
+const path = Astro.url.pathname;
+---
+
+<header class="site-header">
+  <div class="container bar">
+    <a href={url('/')} class="logo mono" aria-label={`${site.name}, home`}>~/{site.handle}</a>
+
+    <button class="menu-btn" type="button" aria-expanded="false" aria-controls="site-nav" aria-label="Open menu">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+        <path class="l1" d="M4 7h16"></path>
+        <path class="l2" d="M4 12h16"></path>
+        <path class="l3" d="M4 17h10"></path>
+      </svg>
+    </button>
+
+    <nav id="site-nav" class="nav" aria-label="Main">
+      {
+        links.map((l) => (
+          <a href={l.href} aria-current={path === l.href || path === l.href.replace(/\/$/, '') ? 'page' : undefined}>
+            {l.label}
+          </a>
+        ))
+      }
+    </nav>
+  </div>
+</header>
+
+<style>
+  .site-header {
+    position: sticky;
+    top: 0;
+    z-index: 50;
+    background: rgba(11, 13, 16, 0.78);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    border-bottom: 1px solid var(--line);
+  }
+  .bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    height: 72px;
+  }
+  .logo {
+    font-size: 15px;
+    color: var(--accent);
+  }
+  .nav {
+    display: flex;
+    gap: 28px;
+    font-size: 15px;
+  }
+  .nav a {
+    color: var(--muted);
+    transition: color 0.2s;
+  }
+  .nav a:hover,
+  .nav a[aria-current='page'] {
+    color: var(--text);
+  }
+  .menu-btn {
+    display: none;
+    width: 44px;
+    height: 44px;
+    align-items: center;
+    justify-content: center;
+    border-radius: 10px;
+    border: 1px solid var(--line-2);
+    background: var(--surface);
+    color: var(--text);
+    cursor: pointer;
+  }
+
+  @media (max-width: 720px) {
+    .menu-btn {
+      display: inline-flex;
+    }
+    .nav {
+      position: absolute;
+      top: 72px;
+      left: 0;
+      right: 0;
+      flex-direction: column;
+      gap: 0;
+      padding: 8px var(--pad) 20px;
+      background: var(--bg);
+      border-bottom: 1px solid var(--line);
+      display: none;
+    }
+    .nav a {
+      padding: 14px 0;
+      font-size: 20px;
+      color: var(--text);
+      border-bottom: 1px solid var(--line);
+    }
+    .nav a:last-child {
+      border-bottom: 0;
+    }
+    .site-header.open .nav {
+      display: flex;
+    }
+  }
+</style>
+
+<script>
+  const header = document.querySelector('.site-header');
+  const btn = header?.querySelector<HTMLButtonElement>('.menu-btn');
+  btn?.addEventListener('click', () => {
+    const open = header!.classList.toggle('open');
+    btn.setAttribute('aria-expanded', String(open));
+    btn.setAttribute('aria-label', open ? 'Close menu' : 'Open menu');
+  });
+  header?.querySelectorAll('.nav a').forEach((a) =>
+    a.addEventListener('click', () => {
+      header.classList.remove('open');
+      btn?.setAttribute('aria-expanded', 'false');
+    }),
+  );
+</script>

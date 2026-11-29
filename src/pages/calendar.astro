@@ -1,0 +1,47 @@
+---
+import Base from '../layouts/Base.astro';
+import WeekCalendar from '../components/WeekCalendar.astro';
+import StatusPill from '../components/StatusPill.astro';
+import { timezone } from '../data/schedule';
+---
+
+<Base title="Calendar" description="What Christoforos is working on, day by day.">
+  <section class="section container">
+    <div class="intro">
+      <StatusPill />
+      <h1>What I'm working on</h1>
+      <p class="muted">
+        Weekdays are usually Booking.com. Evenings and weekends go to Puerto Ink Academy, MyBookInk and VPP Yachting.
+        Pick a day in the month to jump to its week.
+      </p>
+    </div>
+    <WeekCalendar full />
+    <p class="tz mono">All times are {timezone.replace('_', ' ')} time.</p>
+  </section>
+</Base>
+
+<style>
+  .intro {
+    display: flex;
+    flex-direction: column;
+    gap: 18px;
+    margin-bottom: 40px;
+    max-width: 720px;
+  }
+  h1 {
+    margin: 0;
+    font-size: clamp(36px, 6vw, 56px);
+    letter-spacing: -0.03em;
+    line-height: 1.05;
+    font-weight: 600;
+  }
+  .intro p {
+    margin: 0;
+    font-size: 18px;
+  }
+  .tz {
+    margin-top: 28px;
+    font-size: 12px;
+    color: var(--faint);
+  }
+</style>

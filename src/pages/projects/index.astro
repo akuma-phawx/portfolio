@@ -1,0 +1,35 @@
+---
+import { getCollection } from 'astro:content';
+import Base from '../../layouts/Base.astro';
+import ProjectCard from '../../components/ProjectCard.astro';
+
+const projects = (await getCollection('projects')).sort((a, b) => a.data.order - b.data.order);
+---
+
+<Base title="Work" description="Projects by Christoforos Vradis.">
+  <section class="section container">
+    <h1>Work</h1>
+    <p class="muted lead">Things I've built and keep building.</p>
+    <div class="cards">
+      {projects.map((p) => <ProjectCard project={p} />)}
+    </div>
+  </section>
+</Base>
+
+<style>
+  h1 {
+    margin: 0 0 12px;
+    font-size: clamp(36px, 6vw, 56px);
+    letter-spacing: -0.03em;
+    font-weight: 600;
+  }
+  .lead {
+    margin: 0 0 40px;
+    font-size: 18px;
+  }
+  .cards {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr));
+    gap: 20px;
+  }
+</style>

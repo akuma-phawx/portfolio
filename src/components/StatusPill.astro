@@ -1,0 +1,55 @@
+---
+import { status } from '../lib/schedule';
+const s = status();
+---
+
+<a href={`${import.meta.env.BASE_URL.replace(/\/$/, '')}/calendar/`} class="pill mono" data-status>
+  <span class="dot" style={`--c:${s.color}`} data-dot></span>
+  <span data-text>{s.text}</span>
+</a>
+
+<style>
+  .pill {
+    display: inline-flex;
+    align-self: flex-start;
+    align-items: center;
+    gap: 10px;
+    padding: 8px 14px;
+    border: 1px solid var(--line);
+    border-radius: 999px;
+    font-size: 13px;
+    color: var(--muted);
+    background: var(--surface);
+    transition: border-color 0.2s;
+  }
+  .pill:hover {
+    border-color: var(--line-2);
+    color: var(--text);
+  }
+  .dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: var(--c);
+    box-shadow: 0 0 12px var(--c);
+    animation: pulse 2.4s ease-in-out infinite;
+  }
+  @keyframes pulse {
+    50% {
+      opacity: 0.45;
+    }
+  }
+</style>
+
+<script>
+  import { status } from '../lib/schedule';
+  const el = document.querySelector<HTMLElement>('[data-status]');
+  const update = () => {
+    if (!el) return;
+    const s = status();
+    el.querySelector<HTMLElement>('[data-dot]')!.style.setProperty('--c', s.color);
+    el.querySelector<HTMLElement>('[data-text]')!.textContent = s.text;
+  };
+  update();
+  setInterval(update, 60_000);
+</script>

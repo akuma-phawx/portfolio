@@ -1,0 +1,69 @@
+---
+import { getCollection } from 'astro:content';
+import Base from '../../layouts/Base.astro';
+import { url } from '../../lib/url';
+
+const posts = (await getCollection('blog', (p) => !p.data.draft)).sort(
+  (a, b) => b.data.date.valueOf() - a.data.date.valueOf(),
+);
+const fmt = (d: Date) => d.toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' });
+---
+
+<Base title="Writing" description="Notes and posts by Christoforos Vradis.">
+  <section class="section container">
+    <h1>Writing</h1>
+    <p class="muted lead">Notes on building software, side projects and everything in between.</p>
+    <ul class="posts">
+      {
+        posts.map((p) => (
+          <li>
+            <a href={url(`/blog/${p.id}/`)}>
+              <span class="mono d">{fmt(p.data.date)}</span>
+              <span class="t">{p.data.title}</span>
+              <span class="muted s">{p.data.description}</span>
+            </a>
+          </li>
+        ))
+      }
+    </ul>
+  </section>
+</Base>
+
+<style>
+  h1 {
+    margin: 0 0 12px;
+    font-size: clamp(36px, 6vw, 56px);
+    letter-spacing: -0.03em;
+    font-weight: 600;
+  }
+  .lead {
+    margin: 0 0 40px;
+    font-size: 18px;
+  }
+  .posts {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    border-top: 1px solid var(--line);
+    max-width: 820px;
+  }
+  .posts a {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    padding: 24px 0;
+    border-bottom: 1px solid var(--line);
+  }
+  .d {
+    font-size: 12px;
+    color: var(--faint);
+  }
+  .t {
+    font-size: 24px;
+    font-weight: 600;
+    letter-spacing: -0.01em;
+  }
+  .s {
+    font-size: 15px;
+  }
+</style>

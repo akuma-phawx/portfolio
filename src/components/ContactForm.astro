@@ -1,0 +1,94 @@
+---
+import { site } from '../data/site';
+const action = site.formspreeId ? `https://formspree.io/f/${site.formspreeId}` : '';
+---
+
+<form class="form" method="POST" action={action || undefined} data-email={site.email} data-contact>
+  <label>
+    <span>name</span>
+    <input name="name" autocomplete="name" required />
+  </label>
+  <label>
+    <span>email</span>
+    <input name="email" type="email" autocomplete="email" required />
+  </label>
+  <label>
+    <span>message</span>
+    <textarea name="message" rows="5" required></textarea>
+  </label>
+  <input type="text" name="_gotcha" tabindex="-1" autocomplete="off" class="sr-only" aria-hidden="true" />
+  <div class="actions">
+    <button class="btn btn-primary" type="submit">Send message</button>
+    <p class="note mono" role="status" data-note></p>
+  </div>
+</form>
+
+<style>
+  .form {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+  }
+  label {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+  label span {
+    font: 12px var(--mono);
+    color: var(--muted);
+  }
+  input,
+  textarea {
+    font: 16px var(--sans);
+    padding: 14px;
+    border-radius: 10px;
+    border: 1px solid var(--line-2);
+    background: var(--surface);
+    color: var(--text);
+    transition: border-color 0.2s;
+  }
+  input:focus,
+  textarea:focus {
+    outline: none;
+    border-color: var(--accent);
+  }
+  textarea {
+    resize: vertical;
+  }
+  .actions {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    flex-wrap: wrap;
+  }
+  .note {
+    margin: 0;
+    font-size: 13px;
+    color: var(--muted);
+  }
+</style>
+
+<script>
+  const form = document.querySelector<HTMLFormElement>('[data-contact]');
+  const note = form?.querySelector<HTMLElement>('[data-note]');
+  form?.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const data = new FormData(form);
+    if (!form.getAttribute('action')) {
+      // No form service configured: hand off to the visitor's mail app.
+      const body = `${data.get('message')}\n\n— ${data.get('name')} (${data.get('email')})`;
+      window.location.href = `mailto:${form.dataset.email}?subject=${encodeURIComponent('Hello from your portfolio')}&body=${encodeURIComponent(body)}`;
+      return;
+    }
+    note!.textContent = 'sending…';
+    try {
+      const res = await fetch(form.action, { method: 'POST', body: data, headers: { Accept: 'application/json' } });
+      if (!res.ok) throw new Error();
+      form.reset();
+      note!.textContent = 'thanks — I’ll get back to you soon.';
+    } catch {
+      note!.textContent = `something went wrong. email me at ${form.dataset.email}`;
+    }
+  });
+</script>

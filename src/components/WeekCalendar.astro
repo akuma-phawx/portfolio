@@ -1,0 +1,314 @@
+---
+import { formatRange, legendHtml, monthHtml, weekHtml } from '../lib/calendar-html';
+import { nowInZone, weekStart } from '../lib/schedule';
+
+interface Props {
+  full?: boolean;
+}
+const { full = false } = Astro.props;
+
+// Build-time snapshot; the script below refreshes it to the visitor's real "today".
+const { iso: today } = nowInZone();
+const start = weekStart(today);
+---
+
+<div class:list={['cal', { 'cal-full': full }]} data-cal data-full={full ? '1' : undefined}>
+  <div class="cal-toolbar">
+    <span class="cal-range mono" data-range>{formatRange(start)}</span>
+    <div class="cal-nav mono" role="group" aria-label="Change week">
+      <button type="button" class="cal-btn" data-shift="-7" aria-label="Previous week">← prev</button>
+      <button type="button" class="cal-btn is-accent" data-shift="0">this week</button>
+      <button type="button" class="cal-btn" data-shift="7" aria-label="Next week">next →</button>
+    </div>
+  </div>
+
+  <div class="cal-body">
+    <ol class="cal-grid" data-days set:html={weekHtml(start, today)} aria-live="polite"></ol>
+    {full && <aside class="cal-month" data-month set:html={monthHtml(start, today, start)}></aside>}
+  </div>
+
+  <ul class="cal-legend" data-legend set:html={legendHtml(start)}></ul>
+</div>
+
+<style is:global>
+  .cal-toolbar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-bottom: 16px;
+  }
+  .cal-range {
+    font-size: 14px;
+    color: var(--muted);
+  }
+  .cal-nav {
+    display: flex;
+    gap: 8px;
+  }
+  .cal-btn {
+    font: 13px var(--mono);
+    min-height: 44px;
+    padding: 0 14px;
+    border-radius: 8px;
+    border: 1px solid var(--line-2);
+    background: var(--surface);
+    color: var(--text);
+    cursor: pointer;
+  }
+  .cal-btn:hover {
+    border-color: var(--accent);
+    color: var(--accent);
+  }
+  .cal-btn.is-accent {
+    border-color: var(--accent);
+    color: var(--accent);
+  }
+  .cal-body {
+    display: grid;
+    gap: 20px;
+  }
+  .cal-full .cal-body {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .cal-full .cal-month {
+    max-width: 440px;
+  }
+  .cal-grid,
+  .cal-items,
+  .cal-legend {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+  .cal-grid {
+    display: grid;
+    grid-template-columns: repeat(7, minmax(0, 1fr));
+    gap: 10px;
+  }
+  .cal-day {
+    min-width: 0;
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    background: var(--surface);
+    padding: 14px 12px;
+    min-height: 220px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+  .cal-day.is-today {
+    border-color: var(--accent);
+    box-shadow: 0 0 0 1px var(--accent) inset;
+  }
+  .cal-day-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 6px;
+    font: 12px var(--mono);
+    color: var(--faint);
+  }
+  .cal-day-head span:nth-child(2) {
+    color: var(--text);
+    font-size: 14px;
+  }
+  .cal-today {
+    order: 3;
+    color: var(--accent);
+    font-size: 11px;
+  }
+  .cal-label {
+    font: 11px var(--mono);
+    color: var(--accent);
+  }
+  .cal-items {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+  .cal-item {
+    border-radius: 8px;
+    padding: 9px 10px;
+    background: var(--t);
+    border-left: 3px solid var(--c);
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+  }
+  .cal-item-name {
+    overflow-wrap: anywhere;
+    font-size: 13px;
+    font-weight: 600;
+    line-height: 1.3;
+  }
+  .cal-item-time {
+    white-space: nowrap;
+  }
+  .cal-item-time,
+  .cal-item-note {
+    font: 11px var(--mono);
+    color: var(--muted);
+  }
+  .cal-empty {
+    font: 12px var(--mono);
+    color: var(--faint);
+    padding: 9px 0;
+  }
+  .cal-legend {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px 22px;
+    margin-top: 18px;
+    font-size: 14px;
+    color: var(--muted);
+  }
+  .cal-legend li {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .cal-hours {
+    font: 12px var(--mono);
+    color: var(--faint);
+  }
+
+  /* Phones & small tablets: days become a vertical list */
+  @media (max-width: 900px) {
+    .cal-grid {
+      grid-template-columns: minmax(0, 1fr);
+      gap: 8px;
+    }
+    .cal-day {
+      min-height: 0;
+      flex-direction: row;
+      align-items: flex-start;
+      gap: 14px;
+      padding: 12px;
+    }
+    .cal-day-head {
+      flex-direction: column;
+      align-items: flex-start;
+      width: 44px;
+      flex: none;
+      gap: 2px;
+    }
+    .cal-day-head span:nth-child(2) {
+      font-size: 20px;
+      font-family: var(--sans);
+      font-weight: 600;
+    }
+    .cal-items {
+      flex: 1;
+      min-width: 0;
+    }
+    .cal-item {
+      flex-direction: row;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 4px 12px;
+    }
+    .cal-label {
+      display: none;
+    }
+  }
+
+  /* Month overview */
+  .cal-month {
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    background: var(--surface);
+    padding: 18px;
+    align-self: start;
+  }
+  .m-label {
+    font-weight: 600;
+    margin-bottom: 12px;
+  }
+  .m-grid {
+    display: grid;
+    grid-template-columns: repeat(7, minmax(0, 1fr));
+    gap: 4px;
+  }
+  .m-dow {
+    font: 10px var(--mono);
+    color: var(--faint);
+    text-align: center;
+    padding-bottom: 4px;
+  }
+  .m-cell {
+    aspect-ratio: 1;
+    min-height: 36px;
+    border: 1px solid transparent;
+    border-radius: 8px;
+    background: var(--surface-2);
+    color: var(--text);
+    font: 12px var(--mono);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 4px;
+    cursor: pointer;
+    padding: 0;
+  }
+  .m-cell:hover {
+    border-color: var(--line-2);
+  }
+  .m-cell.is-out {
+    opacity: 0.4;
+  }
+  .m-cell.is-selected {
+    background: #16211e;
+  }
+  .m-cell.is-today {
+    border-color: var(--accent);
+    color: var(--accent);
+  }
+  .m-dots {
+    display: flex;
+    gap: 2px;
+    height: 4px;
+  }
+  .m-dots span {
+    width: 4px;
+    height: 4px;
+    border-radius: 1px;
+  }
+</style>
+
+<script>
+  import { formatRange, legendHtml, monthHtml, weekHtml } from '../lib/calendar-html';
+  import { addDays, nowInZone, weekStart } from '../lib/schedule';
+
+  document.querySelectorAll<HTMLElement>('[data-cal]').forEach((root) => {
+    const today = nowInZone().iso;
+    const thisWeek = weekStart(today);
+    let current = thisWeek;
+
+    const q = (s: string) => root.querySelector<HTMLElement>(s);
+    const render = () => {
+      q("[data-days]")!.innerHTML = weekHtml(current, today);
+      q('[data-legend]')!.innerHTML = legendHtml(current);
+      q('[data-range]')!.textContent = formatRange(current);
+      const month = q('[data-month]');
+      if (month) month.innerHTML = monthHtml(current, today, current);
+    };
+
+    root.addEventListener('click', (e) => {
+      const t = (e.target as HTMLElement).closest<HTMLElement>('[data-shift],[data-week]');
+      if (!t) return;
+      if (t.dataset.shift !== undefined) {
+        const n = Number(t.dataset.shift);
+        current = n === 0 ? thisWeek : addDays(current, n);
+      } else if (t.dataset.week) {
+        current = t.dataset.week;
+      }
+      render();
+    });
+
+    render();
+  });
+</script>

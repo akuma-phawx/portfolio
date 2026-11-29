@@ -1,0 +1,58 @@
+---
+import { getCollection, render } from 'astro:content';
+import Base from '../../layouts/Base.astro';
+import { url } from '../../lib/url';
+
+export async function getStaticPaths() {
+  const posts = await getCollection('blog', (p) => !p.data.draft);
+  return posts.map((p) => ({ params: { slug: p.id }, props: { post: p } }));
+}
+
+const { post } = Astro.props;
+const { Content } = await render(post);
+const date = post.data.date.toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' });
+---
+
+<Base title={post.data.title} description={post.data.description}>
+  <article class="section container">
+    <a class="back link-mono" href={url('/blog/')}>← all posts</a>
+    <header>
+      <time class="mono" datetime={post.data.date.toISOString()}>{date}</time>
+      <h1>{post.data.title}</h1>
+      <p class="muted">{post.data.description}</p>
+    </header>
+    <div class="prose"><Content /></div>
+  </article>
+</Base>
+
+<style>
+  .back {
+    display: inline-block;
+    margin-bottom: 32px;
+  }
+  header {
+    max-width: 68ch;
+    margin-bottom: 40px;
+    padding-bottom: 28px;
+    border-bottom: 1px solid var(--line);
+  }
+  time {
+    font-size: 13px;
+    color: var(--accent);
+  }
+  h1 {
+    margin: 10px 0 12px;
+    font-size: clamp(34px, 5.5vw, 52px);
+    letter-spacing: -0.03em;
+    line-height: 1.08;
+    font-weight: 600;
+  }
+  header p {
+    margin: 0;
+    font-size: 19px;
+  }
+  .prose {
+    font-size: 18px;
+    line-height: 1.75;
+  }
+</style>
