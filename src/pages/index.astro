@@ -53,7 +53,7 @@ const fmt = (d: Date) => d.toLocaleDateString('en-GB', { day: 'numeric', month: 
         {site.bio.map((p) => <p>{p}</p>)}
       </div>
       <div class="side reveal">
-      {photo && <Image class="photo" src={photo} alt={`Portrait of ${site.name}`} widths={[320, 640]} sizes="320px" />}
+      {photo && <Image class="photo" src={photo} alt={`Portrait of ${site.name}`} widths={[480, 960, 1440]} sizes="(max-width: 760px) 100vw, 520px" />}
       <dl class="facts">
         <div><dt class="mono">role</dt><dd>{site.role}</dd></div>
         <div><dt class="mono">at</dt><dd>{site.company}</dd></div>
@@ -92,7 +92,7 @@ const fmt = (d: Date) => d.toLocaleDateString('en-GB', { day: 'numeric', month: 
                 <span class="what">
                   {x.role} · {x.org}
                 </span>
-                <span class="muted">{x.text}</span>
+                {x.text && <span class="muted">{x.text}</span>}
               </li>
             ))
           }
@@ -227,10 +227,11 @@ const fmt = (d: Date) => d.toLocaleDateString('en-GB', { day: 'numeric', month: 
     gap: 24px;
   }
   .side :global(.photo) {
-    width: 160px;
-    height: 160px;
+    width: 100%;
+    height: auto;
+    max-height: 560px;
     object-fit: cover;
-    border-radius: 20px;
+    border-radius: var(--radius);
     border: 1px solid var(--line-2);
   }
   .facts {

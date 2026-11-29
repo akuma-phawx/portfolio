@@ -16,10 +16,10 @@ export const site = {
   bio: [
     "I'm a full stack engineer from Greece, living in Amsterdam since 2023. I joined Booking.com's SEO Core team in October 2024 and have since been promoted to Software Engineer II.",
     'At Booking.com I work across the whole stack: modernising components on pages millions of travellers visit, building and running the services behind them, and making sure all of it is accessible, monitored and tested with real experiments before it goes live.',
-    "Outside the day job I build Puerto Ink Academy, MyBookInk and VPP Yachting. Off the clock you'll find me training calisthenics, planning the next trip, deep in a video game or a movie, or at a metal show. Lifelong Pokémon fan.",
+    "Outside the day job I build Puerto Ink Academy, MyBookInk and VPP Yachting. I also love tattoos: two huge sleeves done, more on the way. Off the clock you'll find me training calisthenics, planning the next trip, deep in a video game or a movie, or at a metal show. Lifelong Pokémon fan.",
   ],
 
-  interests: ['Pokémon', 'Calisthenics', 'Travelling', 'Video games', 'Movies', 'Metal music'],
+  interests: ['Tattoos', 'Pokémon', 'Calisthenics', 'Travelling', 'Video games', 'Movies', 'Metal music'],
 
   education: 'BSc Informatics & Telematics, Harokopio University of Athens',
 
@@ -62,6 +62,20 @@ export const experience = [
     org: 'VPP Yachting',
     text: 'Lorem ipsum dolor sit amet, consectetur adipiscing elit.',
     current: true,
+  },
+  {
+    period: '2023 — 2024',
+    role: 'Software Engineer',
+    org: 'Yielder Group',
+    text: 'Moved to the Netherlands to join Yielder Group in Hoofddorp.',
+    current: false,
+  },
+  {
+    period: 'Before 2023',
+    role: 'Software Engineer',
+    org: 'FactSet',
+    text: '',
+    current: false,
   },
   {
     period: '2019',
