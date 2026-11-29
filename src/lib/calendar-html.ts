@@ -1,7 +1,7 @@
 // Renders calendar markup as HTML strings. Used both at build time (so the
 // page works without JavaScript) and in the browser (to show the real "today"
 // and to page between weeks).
-import { addDays, formatRange, hoursByActivity, planFor, week, weekStart, weekdayShort } from './schedule';
+import { addDays, calendarStart, formatRange, hoursByActivity, planFor, week, weekStart, weekdayShort } from './schedule';
 
 const esc = (s: string) =>
   s.replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]!);
@@ -22,8 +22,8 @@ export function weekHtml(startIso: string, todayIso: string) {
 </li>`,
             )
             .join('')
-        : `<li class="cal-empty">${esc(d.label ?? 'Rest day')}</li>`;
-      return `<li class="cal-day${isToday ? ' is-today' : ''}"${isToday ? ' aria-current="date"' : ''}>
+        : `<li class="cal-empty">${esc(d.before ? '—' : (d.label ?? 'Free'))}</li>`;
+      return `<li class="cal-day${isToday ? ' is-today' : ''}${d.before ? ' is-before' : ''}"${isToday ? ' aria-current="date"' : ''}>
   <div class="cal-day-head"><span>${weekdayShort(d.iso)}</span><span>${dayNum}</span>${isToday ? '<span class="cal-today">today</span>' : ''}</div>
   ${d.label && d.items.length ? `<div class="cal-label">${esc(d.label)}</div>` : ''}
   <ul class="cal-items">${items}</ul>
@@ -57,8 +57,10 @@ export function monthHtml(anchorIso: string, todayIso: string, selectedWeek: str
     if (i % 7 === 0 && iso.slice(0, 7) > month) break;
     const p = planFor(iso);
     const ws = weekStart(iso);
+    const before = iso < calendarStart;
     const cls = [
       'm-cell',
+      before && 'is-before',
       iso.slice(0, 7) !== month && 'is-out',
       iso === todayIso && 'is-today',
       ws === selectedWeek && 'is-selected',
@@ -66,11 +68,14 @@ export function monthHtml(anchorIso: string, todayIso: string, selectedWeek: str
       .filter(Boolean)
       .join(' ');
     const dots = p.items.map((b) => `<span style="background:${b.color}"></span>`).join('');
-    cells += `<button type="button" class="${cls}" data-week="${ws}" aria-label="Show week of ${iso}">
+    cells += `<button type="button" class="${cls}" data-week="${ws}"${before ? ' disabled' : ''} aria-label="Show week of ${iso}">
   <span class="m-num">${Number(iso.slice(8, 10))}</span><span class="m-dots">${dots}</span>
 </button>`;
   }
   return `<div class="m-label">${label}</div><div class="m-grid">${head}${cells}</div>`;
 }
 
-export { formatRange };
+export { formatRange, calendarStart };
+
+/** First week that can be shown. */
+export const firstWeek = weekStart(calendarStart);

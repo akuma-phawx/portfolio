@@ -1,5 +1,5 @@
 ---
-import { formatRange, legendHtml, monthHtml, weekHtml } from '../lib/calendar-html';
+import { firstWeek, formatRange, legendHtml, monthHtml, weekHtml } from '../lib/calendar-html';
 import { nowInZone, weekStart } from '../lib/schedule';
 
 interface Props {
@@ -16,7 +16,7 @@ const start = weekStart(today);
   <div class="cal-toolbar">
     <span class="cal-range mono" data-range>{formatRange(start)}</span>
     <div class="cal-nav mono" role="group" aria-label="Change week">
-      <button type="button" class="cal-btn" data-shift="-7" aria-label="Previous week">← prev</button>
+      <button type="button" class="cal-btn" data-shift="-7" aria-label="Previous week" disabled={start <= firstWeek}>← prev</button>
       <button type="button" class="cal-btn is-accent" data-shift="0">this week</button>
       <button type="button" class="cal-btn" data-shift="7" aria-label="Next week">next →</button>
     </div>
@@ -60,6 +60,10 @@ const start = weekStart(today);
   .cal-btn:hover {
     border-color: var(--accent);
     color: var(--accent);
+  }
+  .cal-btn:disabled {
+    opacity: 0.35;
+    pointer-events: none;
   }
   .cal-btn.is-accent {
     border-color: var(--accent);
@@ -260,6 +264,13 @@ const start = weekStart(today);
   .m-cell.is-out {
     opacity: 0.4;
   }
+  .m-cell.is-before {
+    opacity: 0.2;
+    cursor: default;
+  }
+  .cal-day.is-before {
+    opacity: 0.35;
+  }
   .m-cell.is-selected {
     background: #16211e;
   }
@@ -280,7 +291,7 @@ const start = weekStart(today);
 </style>
 
 <script>
-  import { formatRange, legendHtml, monthHtml, weekHtml } from '../lib/calendar-html';
+  import { firstWeek, formatRange, legendHtml, monthHtml, weekHtml } from '../lib/calendar-html';
   import { addDays, nowInZone, weekStart } from '../lib/schedule';
 
   document.querySelectorAll<HTMLElement>('[data-cal]').forEach((root) => {
@@ -295,6 +306,8 @@ const start = weekStart(today);
       q('[data-range]')!.textContent = formatRange(current);
       const month = q('[data-month]');
       if (month) month.innerHTML = monthHtml(current, today, current);
+      const prev = q('[data-shift="-7"]') as HTMLButtonElement | null;
+      if (prev) prev.disabled = current <= firstWeek;
     };
 
     root.addEventListener('click', (e) => {
@@ -303,6 +316,7 @@ const start = weekStart(today);
       if (t.dataset.shift !== undefined) {
         const n = Number(t.dataset.shift);
         current = n === 0 ? thisWeek : addDays(current, n);
+        if (current < firstWeek) current = firstWeek;
       } else if (t.dataset.week) {
         current = t.dataset.week;
       }

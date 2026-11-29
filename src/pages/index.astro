@@ -7,6 +7,12 @@ import WeekCalendar from '../components/WeekCalendar.astro';
 import ContactForm from '../components/ContactForm.astro';
 import { experience, site, skills } from '../data/site';
 import { url } from '../lib/url';
+import { Image } from 'astro:assets';
+import type { ImageMetadata } from 'astro';
+
+// Drop a photo at src/assets/profile.jpg (or .png / .webp) and it appears in the About section.
+const photos = import.meta.glob<{ default: ImageMetadata }>('../assets/profile.{jpg,jpeg,png,webp}', { eager: true });
+const photo = Object.values(photos)[0]?.default;
 
 const projects = (await getCollection('projects', (p) => p.data.featured)).sort((a, b) => a.data.order - b.data.order);
 const posts = (await getCollection('blog', (p) => !p.data.draft))
@@ -46,16 +52,20 @@ const fmt = (d: Date) => d.toLocaleDateString('en-GB', { day: 'numeric', month: 
       <div class="bio reveal">
         {site.bio.map((p) => <p>{p}</p>)}
       </div>
-      <dl class="facts reveal">
+      <div class="side reveal">
+      {photo && <Image class="photo" src={photo} alt={`Portrait of ${site.name}`} widths={[320, 640]} sizes="320px" />}
+      <dl class="facts">
         <div><dt class="mono">role</dt><dd>{site.role}</dd></div>
         <div><dt class="mono">at</dt><dd>{site.company}</dd></div>
         <div><dt class="mono">from</dt><dd>Greece</dd></div>
         <div><dt class="mono">based in</dt><dd>Amsterdam, since 2023</dd></div>
+        <div><dt class="mono">studied</dt><dd>{site.education}</dd></div>
         <div>
           <dt class="mono">into</dt>
           <dd class="chips">{site.interests.map((i) => <span class="chip">{i}</span>)}</dd>
         </div>
       </dl>
+      </div>
     </div>
   </section>
 
@@ -210,6 +220,18 @@ const fmt = (d: Date) => d.toLocaleDateString('en-GB', { day: 'numeric', month: 
     font-size: 18px;
     line-height: 1.7;
     color: #cdd2d9;
+  }
+  .side {
+    display: flex;
+    flex-direction: column;
+    gap: 24px;
+  }
+  .side :global(.photo) {
+    width: 160px;
+    height: 160px;
+    object-fit: cover;
+    border-radius: 20px;
+    border: 1px solid var(--line-2);
   }
   .facts {
     margin: 0;

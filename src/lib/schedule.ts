@@ -1,9 +1,12 @@
-import { activities, overrides, timezone, weekly, type Block } from '../data/schedule';
+import { activities, agendaDays, calendarStart, overrides, timezone, weekly, type Block } from '../data/schedule';
+
+export { calendarStart };
 
 const KEYS = ['sun', 'mon', 'tue', 'wed', 'thu', 'fri', 'sat'] as const;
 
 export interface DayPlan {
   iso: string; // YYYY-MM-DD
+  before?: boolean; // earlier than calendarStart
   label?: string;
   items: (Block & { name: string; color: string; tint: string })[];
 }
@@ -50,10 +53,12 @@ export function planFor(iso: string): DayPlan {
   const o = overrides.find((x) =>
     x.date ? x.date === iso : x.from && x.to ? iso >= x.from && iso <= x.to : false,
   );
-  const blocks = o ? o.items : weekly[KEYS[toDate(iso).getUTCDay()]];
+  const a = agendaDays[iso];
+  const blocks = iso < calendarStart ? [] : o ? o.items : a ? a.items : weekly[KEYS[toDate(iso).getUTCDay()]];
   return {
     iso,
-    label: o?.label,
+    before: iso < calendarStart,
+    label: o?.label ?? a?.label,
     items: [...blocks]
       .sort((a, b) => toMinutes(a.start) - toMinutes(b.start))
       .map((b) => ({ ...b, ...activities[b.activity] })),
@@ -83,7 +88,7 @@ export function status(d = new Date()) {
   if (current) return { kind: 'now' as const, text: `now: ${current.name.toLowerCase()}`, color: current.color };
   const next = today.items.find((b) => toMinutes(b.start) > minutes);
   if (next) return { kind: 'next' as const, text: `next: ${next.name.toLowerCase()} at ${next.start}`, color: next.color };
-  return { kind: 'off' as const, text: 'off the clock — back tomorrow', color: '#8B93A1' };
+  return { kind: 'off' as const, text: today.label ? `${today.label.toLowerCase()} — off the clock` : 'off the clock', color: '#8B93A1' };
 }
 
 export function hoursByActivity(days: DayPlan[]) {

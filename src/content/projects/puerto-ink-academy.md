@@ -3,7 +3,7 @@ title: Puerto Ink Academy
 summary: Lorem ipsum dolor sit amet, consectetur adipiscing elit. Sed do eiusmod tempor incididunt ut labore.
 role: Contributor
 period: Ongoing
-stack: [Lorem, Ipsum, Dolor]
+stack: [Next.js, Expo, DigitalOcean]
 color: '#7CF0C5'
 order: 1
 ---

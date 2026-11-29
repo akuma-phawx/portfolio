@@ -1,15 +1,20 @@
-// The calendar is built from this file.
+// The calendar is built from three layers (later wins):
 //
-// 1. `activities` — the things you work on (name + colour).
-// 2. `weekly`     — your usual week. Times are local Amsterdam time, 24h "HH:MM".
-// 3. `overrides`  — exceptions: a single `date` or a `from`/`to` range that
-//                   REPLACES the usual plan for those days. Use `items: []` for a day off.
+// 1. `weekly`    — the default week: Booking.com on weekdays, evenings and weekends free.
+// 2. agenda.json — generated from the "Life Plan" sheet (see scripts/sync_life_plan.py):
+//                  Puerto Ink Academy / MyBookInk / VPP sessions, days off, public holidays.
+// 3. `overrides` — quick manual fixes: one `date` or a `from`/`to` range that REPLACES
+//                  the plan for those days. `items: []` means nothing scheduled.
 //
-// Commit a change and the site rebuilds automatically.
+// Times are local Amsterdam time, 24h "HH:MM". Commit and the site rebuilds.
+import agenda from './agenda.json';
 
 export type ActivityId = keyof typeof activities;
 
 export const timezone = 'Europe/Amsterdam';
+
+/** Nothing is shown before this date. */
+export const calendarStart = '2026-11-16';
 
 export const activities = {
   booking: { name: 'Booking.com', color: '#4C8DFF', tint: '#14202F' },
@@ -25,32 +30,34 @@ export interface Block {
   note?: string;
 }
 
-export interface Override {
+export interface DayEntry {
+  label?: string; // shown on the day, e.g. "Holiday"
+  items: Block[];
+}
+
+export interface Override extends DayEntry {
   date?: string; // "2026-12-25"
   from?: string; // "2026-12-24"
   to?: string; // "2026-12-31" (inclusive)
-  label?: string; // shown on the day, e.g. "Holidays"
-  items: Block[];
 }
 
 const workday: Block = { activity: 'booking', start: '09:00', end: '17:30' };
 
 export const weekly: Record<'mon' | 'tue' | 'wed' | 'thu' | 'fri' | 'sat' | 'sun', Block[]> = {
-  mon: [workday, { activity: 'puertoInk', start: '19:00', end: '21:00' }],
-  tue: [workday, { activity: 'myBookInk', start: '19:30', end: '22:00' }],
-  wed: [workday, { activity: 'vpp', start: '20:00', end: '22:00' }],
-  thu: [workday, { activity: 'puertoInk', start: '19:00', end: '21:00' }],
+  mon: [workday],
+  tue: [workday],
+  wed: [workday],
+  thu: [workday],
   fri: [workday],
-  sat: [
-    { activity: 'vpp', start: '10:00', end: '13:00' },
-    { activity: 'myBookInk', start: '15:00', end: '18:00' },
-  ],
-  sun: [{ activity: 'puertoInk', start: '11:00', end: '13:00' }],
+  sat: [],
+  sun: [],
 };
+
+export const agendaDays = agenda as Record<string, DayEntry>;
 
 export const overrides: Override[] = [
   // Examples:
-  // { date: '2026-12-25', label: 'Christmas', items: [] },
-  // { from: '2027-01-02', to: '2027-01-09', label: 'Travelling', items: [] },
-  // { date: '2026-12-12', items: [{ activity: 'myBookInk', start: '10:00', end: '16:00', note: 'Release day' }] },
+  // { date: '2027-04-27', label: "King's Day", items: [] },
+  // { from: '2027-06-01', to: '2027-06-07', label: 'Holiday', items: [] },
+  // { date: '2027-01-10', items: [{ activity: 'myBookInk', start: '10:00', end: '16:00', note: 'Release day' }] },
 ];

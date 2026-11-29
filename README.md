@@ -48,8 +48,22 @@ Body text for the project page…
 
 ### Calendar
 
-`src/data/schedule.ts` holds your **usual week** plus **overrides**. An override replaces the plan
-for one date or a date range:
+The calendar starts on 16 Nov 2026 and is built in three layers (later wins):
+
+1. **Usual week** in `src/data/schedule.ts`: Booking.com on weekdays, evenings and weekends free.
+2. **Agenda** in `src/data/agenda.json`, generated from the Life Plan sheet: Puerto Ink Academy,
+   MyBookInk and VPP sessions, days off (shown as *Holiday*), on-call and public holidays. Only
+   work-related facts are written; nothing else from the sheet is published. To refresh it:
+
+   ```bash
+   # Google Sheets → File → Download → Microsoft Excel (.xlsx)
+   pip install openpyxl
+   python3 scripts/sync_life_plan.py "path/to/Life Plan.xlsx"
+   ```
+
+   Session times are set at the top of the script (evenings 19:00–22:00 on workdays,
+   from 11:00 on days off).
+3. **Overrides** in `src/data/schedule.ts` for quick one-off changes:
 
 ```ts
 export const overrides = [
