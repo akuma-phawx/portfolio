@@ -57,13 +57,6 @@ export const experience = [
     current: true,
   },
   {
-    period: 'Now',
-    role: 'Contributor',
-    org: 'VPP Yachting',
-    text: 'Lorem ipsum dolor sit amet, consectetur adipiscing elit.',
-    current: true,
-  },
-  {
     period: '2023 — 2024',
     role: 'Software Engineer',
     org: 'Yielder Group',
